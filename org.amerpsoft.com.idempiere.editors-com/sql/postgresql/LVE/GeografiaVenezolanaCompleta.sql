@@ -1,5 +1,6 @@
--- TABLA C_Country
--- Reemplaza valores por defecto todos los campos nuevos
+-- Geografia Venezolana Completa Version Postgresql
+--
+--Tabla C_Country UPDATES
 update	adempiere.c_country set hasregion = 'Y' WHERE C_Country_ID=339;
 update	adempiere.c_country set hascommunity = 'Y' WHERE C_Country_ID=339;
 update	adempiere.c_country set hasmunicipality = 'Y' WHERE C_Country_ID=339;
