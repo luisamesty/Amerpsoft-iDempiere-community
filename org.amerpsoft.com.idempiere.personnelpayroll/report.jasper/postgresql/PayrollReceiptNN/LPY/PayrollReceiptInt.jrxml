@@ -25,7 +25,7 @@
 	<parameter name="AMN_Location_ID" class="java.lang.Integer"/>
 	<parameter name="AMN_Department_ID" class="java.lang.Integer"/>
 	<parameter name="AMN_Employee_ID" class="java.lang.Integer"/>
-	<parameter name="Record_ID" class="java.lang.Integer"/>
+	<parameter name="AMN_Payroll_ID" class="java.lang.Integer"/>
 	<parameter name="isShow" class="java.lang.String">
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA["N"]]></defaultValueExpression>
@@ -41,7 +41,7 @@
 		<defaultValueExpression><![CDATA["Y"]]></defaultValueExpression>
 	</parameter>
 	<queryString language="SQL">
-		<![CDATA[-- AMN_Concept_Types
+		<![CDATA[-- PayrollReceipt NN Internal
 -- FROM AD_Tree 1000008  FROM A GIVEN AD_Client_ID
 -- FOR NEW Payroll REPORTS
 WITH Conceptos AS (
@@ -275,7 +275,7 @@ FROM
 	LEFT JOIN c_currency_trl currt2 on curr2.c_currency_id = currt2.c_currency_id and currt2.ad_language = (SELECT AD_Language FROM AD_Client WHERE AD_Client_ID=$P{AD_Client_ID})
 	WHERE prc.value= 'NN' AND pyr.ad_client_id=  $P{AD_Client_ID}  
 		AND ( CASE WHEN ( $P{AD_Org_ID} IS NULL OR $P{AD_Org_ID} = 0 OR pyr.ad_org_id = $P{AD_Org_ID} ) THEN 1=1 ELSE 1=0 END ) 
-	    AND ( CASE WHEN ( $P{Record_ID} IS NULL OR pyr.amn_payroll_id= $P{Record_ID} ) THEN 1=1 ELSE 1=0 END )
+	    AND ( CASE WHEN ( $P{AMN_Payroll_ID} IS NULL OR pyr.amn_payroll_id= $P{AMN_Payroll_ID} ) THEN 1=1 ELSE 1=0 END )
 	    AND ( CASE WHEN ( $P{AMN_Location_ID} IS NULL OR lct.amn_location_id= $P{AMN_Location_ID} ) THEN 1=1 ELSE 1=0 END )
 	    AND ( CASE WHEN ( $P{AMN_Department_ID} IS NULL OR dep.amn_department_id= $P{AMN_Department_ID} ) THEN 1=1 ELSE 1=0 END )
 		AND ( CASE WHEN ( $P{AMN_Contract_ID}  IS NULL OR amc.amn_contract_id= $P{AMN_Contract_ID} ) THEN 1=1 ELSE 1=0 END )
@@ -360,7 +360,7 @@ UNION
 	LEFT JOIN c_currency_trl currt2 on curr2.c_currency_id = currt2.c_currency_id and currt2.ad_language = (SELECT AD_Language FROM AD_Client WHERE AD_Client_ID=$P{AD_Client_ID})
 	WHERE prc.value= 'NN' AND pyr.ad_client_id=  $P{AD_Client_ID}  
 		AND ( CASE WHEN ( $P{AD_Org_ID} IS NULL OR $P{AD_Org_ID} = 0 OR pyr.ad_org_id = $P{AD_Org_ID} ) THEN 1=1 ELSE 1=0 END ) 
-	    AND ( CASE WHEN ( $P{Record_ID} IS NULL OR pyr.amn_payroll_id= $P{Record_ID} ) THEN 1=1 ELSE 1=0 END )
+	    AND ( CASE WHEN ( $P{AMN_Payroll_ID} IS NULL OR pyr.amn_payroll_id= $P{AMN_Payroll_ID} ) THEN 1=1 ELSE 1=0 END )
 	    AND ( CASE WHEN ( $P{AMN_Location_ID} IS NULL OR lct.amn_location_id= $P{AMN_Location_ID} ) THEN 1=1 ELSE 1=0 END )
 	    AND ( CASE WHEN ( $P{AMN_Department_ID} IS NULL OR dep.amn_department_id= $P{AMN_Department_ID} ) THEN 1=1 ELSE 1=0 END )
 		AND ( CASE WHEN ( $P{AMN_Contract_ID}  IS NULL OR amc.amn_contract_id= $P{AMN_Contract_ID} ) THEN 1=1 ELSE 1=0 END )
@@ -373,7 +373,8 @@ GROUP BY org_value, org_name,value2,name2, calcorder2, amndateend, isshow, c_val
 departamento, value_emp, empleado, fecha_ingreso, paymenttype, cargo, nro_id, copia, copiaforma,
 documentno,amountallocated_t, amountdeducted_t, amountallocated_t2, amountdeducted_t2,
 iso_code1, iso_code2
-ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
+ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2
+]]>
 	</queryString>
 	<field name="org_value" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.name" value="org_value"/>
@@ -629,6 +630,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<printWhenExpression><![CDATA[$F{copiaforma}.compareToIgnoreCase( "01" )!=0]]></printWhenExpression>
 					</reportElement>
 					<box leftPadding="10"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
@@ -657,7 +659,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA["No."+$F{documentno}]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo">
+				<textField>
 					<reportElement mode="Transparent" x="80" y="53" width="250" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="f86af457-fc86-4e00-b8e8-a1d6e791e5d4">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -745,7 +747,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$R{report.daysworked}.trim()+":"]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)" isBlankWhenNull="false">
 					<reportElement mode="Transparent" x="110" y="65" width="180" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="491b3030-81af-49c9-86bc-37f2a5a1d667">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -790,7 +792,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$R{report.currency}+": "]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo" pattern="#,##0.00;(-#,##0.00)">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)">
 					<reportElement mode="Transparent" x="446" y="53" width="128" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="6a671aa5-cb21-466e-b3df-1f1274a31629">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -804,7 +806,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{salario_rec}]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia">
 					<reportElement mode="Transparent" x="446" y="65" width="128" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="c8bdc20f-0e66-41c9-85fc-0de630d00550">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -836,7 +838,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$R{report.hoursextra}+": "]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)" isBlankWhenNull="false">
 					<reportElement mode="Transparent" x="110" y="77" width="180" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="0da69337-0fd7-4ba4-86b5-16be17e51e2e">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -942,7 +944,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$R{report.totalallocation}+": "]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo" pattern="#,##0.00;(-#,##0.00)">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)">
 					<reportElement mode="Transparent" x="446" y="103" width="129" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="589184fd-4445-496a-866e-70c0d5703724">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -956,7 +958,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{loans}]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo" pattern="#,##0.00;(-#,##0.00)">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)">
 					<reportElement mode="Transparent" x="120" y="115" width="170" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="f64ce631-3bf0-4302-8f3c-27f3ddc93ade">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -970,7 +972,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{otros_ingresos}]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo" pattern="#,##0.00;(-#,##0.00)">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)">
 					<reportElement mode="Transparent" x="120" y="127" width="170" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="0dbf5f25-2ab8-4924-938f-8caeef133f24">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -984,7 +986,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{horas_extras_importe}]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo" pattern="#,##0.00;(-#,##0.00)">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)">
 					<reportElement mode="Transparent" x="120" y="139" width="170" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="ef7dfbfc-b404-4204-984f-d194d7b83eaf">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -998,7 +1000,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{comision}]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo" pattern="#,##0.00;(-#,##0.00)">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)">
 					<reportElement mode="Transparent" x="120" y="151" width="170" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="4cb01de5-e2a1-4204-96d5-2a8ef60601cc">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -1012,7 +1014,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{bonificacion}]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo" pattern="#,##0.00;(-#,##0.00)">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)">
 					<reportElement mode="Transparent" x="120" y="163" width="170" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="c010e935-b0c8-4606-a9b6-6d45e25af41b">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -1109,7 +1111,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$R{report.deductions}+": "]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo" pattern="#,##0.00;(-#,##0.00)">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)">
 					<reportElement mode="Transparent" x="446" y="163" width="129" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="eb48ab66-a46a-4f4a-99dd-019694d6ec88">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -1123,7 +1125,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{v_deducciones}]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo" pattern="#,##0.00;(-#,##0.00)">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)">
 					<reportElement mode="Transparent" x="446" y="115" width="129" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="af17dba8-9e05-4a68-bca7-4458617e46db">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -1137,7 +1139,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{vales}]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo" pattern="#,##0.00;(-#,##0.00)">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)">
 					<reportElement mode="Transparent" x="446" y="127" width="129" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="78f1e3cf-0e4f-4159-b13f-b2d9a78197f8">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -1151,7 +1153,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{otros_descuentos}]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo" pattern="#,##0.00;(-#,##0.00)">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)">
 					<reportElement mode="Transparent" x="446" y="139" width="129" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="ace58cf7-0572-484a-8997-4a2a69acd1ee">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -1165,7 +1167,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{descuentos_judiciales}]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo" pattern="#,##0.00;(-#,##0.00)">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)">
 					<reportElement mode="Transparent" x="446" y="151" width="129" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="2391b531-43e0-4549-913b-7cdcec3bcacc">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -1193,7 +1195,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$R{report.netreceivable}+": "]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo" pattern="#,##0.00;(-#,##0.00)">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)">
 					<reportElement mode="Transparent" x="446" y="175" width="129" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="a9b60046-fe02-4436-a690-00ee13605634">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -1207,7 +1209,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{v_asignaciones}.subtract($V{v_deducciones})]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo" pattern="#,##0.00;(-#,##0.00)">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)">
 					<reportElement mode="Transparent" x="120" y="103" width="170" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="284f41f4-3d85-4e0e-83a5-f335763aaf43">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -1293,7 +1295,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$R{report.bank}+": "]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo" pattern="#,##0.00;(-#,##0.00)">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)">
 					<reportElement mode="Transparent" x="460" y="10" width="115" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="5df0a514-159c-4ae3-9f95-34c20bbdd202">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -1308,7 +1310,7 @@ ORDER BY  amndateend, value_emp, documentno, copiaforma, calcorder2]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{v_asignaciones}.subtract($V{v_deducciones})]]></textFieldExpression>
 				</textField>
-				<textField evaluationTime="Group" evaluationGroup="Group_porRecibo" pattern="#,##0.00;(-#,##0.00)">
+				<textField evaluationTime="Group" evaluationGroup="Group_porCopia" pattern="#,##0.00;(-#,##0.00)">
 					<reportElement mode="Transparent" x="250" y="10" width="100" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="6f9d7dcf-e524-4aa0-aeb9-f248d3229ee1">
 						<property name="local_mesure_unitheight" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
