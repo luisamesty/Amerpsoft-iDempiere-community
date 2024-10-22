@@ -141,6 +141,7 @@ SELECT
 	amn_location_id, location_value, location_name,
 	nro_id,
 	amn_payroll_id,
+	amn_payroll_detail_id,
 	documentno,
 	amn_period_id, 
 	periodo,
@@ -163,7 +164,7 @@ SELECT
 	SUM(amountcalculated2) AS amountcalculated2
 FROM 
 (
-	SELECT DISTINCT
+	SELECT 
 		-- ORG
 	    coalesce(org.value,'') as org_value,
 		coalesce(org.name,org.value,'') as org_name,
@@ -215,7 +216,8 @@ FROM
 		COALESCE(currt2.cursymbol,curr2.cursymbol,curr2.iso_code,'') as cursymbol2,
 		COALESCE(currt2.description,curr2.description,curr2.iso_code,curr2.cursymbol,'') as currname2, 
 		-- PAYROLL DETAIL
-	   -- MONTOS Y CIFRAS cty.concept_value	   
+	   -- MONTOS Y CIFRAS cty.concept_value	ç
+	   pyr_d.amn_payroll_detail_id,   
 		pyr_d.qtyvalue as cantidad, 
 		pyr_d.amountallocated, 
 		pyr_d.amountdeducted, 
@@ -245,7 +247,7 @@ FROM
     INNER JOIN adempiere.ad_orginfo as orginfo ON (pyr.ad_org_id = orginfo.ad_org_id)
 	LEFT JOIN adempiere.ad_image as img2 ON (orginfo.logo_id = img2.ad_image_id)
 	WHERE prc.value= 'NN' AND pyr.ad_client_id=  $P{AD_Client_ID}  
-		AND ( CASE WHEN ( $P{AD_Org_ID} IS NULL OR $P{AD_Org_ID} = 0 OR pyr.ad_org_id = $P{AD_Org_ID} ) THEN 1=1 ELSE 1=0 END ) 
+	AND ( CASE WHEN ( $P{AD_Org_ID} IS NULL OR $P{AD_Org_ID} = 0 OR pyr.ad_org_id = $P{AD_Org_ID} ) THEN 1=1 ELSE 1=0 END ) 
 	    AND ( CASE WHEN ( $P{AMN_Location_ID} IS NULL OR lct.amn_location_id= $P{AMN_Location_ID} ) THEN 1=1 ELSE 1=0 END )
 		AND ( CASE WHEN ( $P{AMN_Contract_ID}  IS NULL OR amc.amn_contract_id= $P{AMN_Contract_ID} ) THEN 1=1 ELSE 1=0 END )
 		AND ( CASE WHEN ( $P{AMN_Period_ID}  IS NULL OR prd.amn_period_id= $P{AMN_Period_ID} ) THEN 1=1 ELSE 1=0 END )
@@ -255,6 +257,6 @@ FROM
 ) AS recibo
 GROUP BY org_value, org_name, rep_logo, value2,name2, calcorder2, amndateend, isshow, c_value,
 departamento, amn_employee_id, value_emp, empleado, fecha_ingreso, paymenttype, cargo, amn_location_id, location_value, location_name, nro_id, amn_payroll_id,
-documentno, amn_period_id, periodo, amndateini, amndateend, amountallocated_t, amountdeducted_t, amountallocated_t2, amountdeducted_t2,
+amn_payroll_detail_id, documentno, amn_period_id, periodo, amndateini, amndateend, amountallocated_t, amountdeducted_t, amountallocated_t2, amountdeducted_t2,
 iso_code1, iso_code2, cursymbol1, currname1, cursymbol2,currname2
 ORDER BY  org_value, location_value, value_emp, documentno, calcorder2
