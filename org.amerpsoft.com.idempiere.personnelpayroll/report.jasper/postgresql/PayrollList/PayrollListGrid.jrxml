@@ -2,7 +2,7 @@
 <!-- Created with Jaspersoft Studio version 6.21.2.final using JasperReports Library version 6.21.2-8434a0bd7c3bbc37cbf916f2968d35e4b165821a  -->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="PayrollListGrid" pageWidth="1640" pageHeight="595" orientation="Landscape" columnWidth="1600" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" resourceBundle="PayrollList" uuid="fd9f1ac1-4033-44f3-82af-663167512350">
 	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
-	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="idempiere-DEMO_LPY"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="iidempiere-demo MONALISA"/>
 	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="297"/>
 	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="696"/>
 	<property name="com.jaspersoft.studio.unit." value="pixel"/>
@@ -197,6 +197,7 @@ SELECT
 	amn_location_id, location_value, location_name,
 	nro_id,
 	amn_payroll_id,
+	amn_process_id,
 	amn_payroll_detail_id,
 	documentno,
 	amn_period_id, 
@@ -233,6 +234,7 @@ SELECT
 		amn_location_id, location_value, location_name,
 		nro_id,
 		amn_payroll_id,
+		amn_process_id,
 		amn_payroll_detail_id,
 		documentno,
 		amn_period_id, 
@@ -313,18 +315,18 @@ SELECT
 			currencyConvert(pyr_d.amountcalculated,pyr.c_currency_id, $P{C_Currency_ID}, pyr.dateacct, NULL, pyr.AD_Client_ID, pyr.AD_Org_ID ) as amountcalculated,
 			COALESCE(currencyrate(pyr.c_currency_id, $P{C_Currency_ID},  pyr.dateacct,  pyr.c_conversiontype_id, pyr.AD_Client_ID, pyr.AD_Org_ID ),0) as currencyrate
 		FROM adempiere.amn_payroll as pyr
-		LEFT JOIN adempiere.amn_payroll_detail 		as pyr_d ON (pyr_d.amn_payroll_id= pyr.amn_payroll_id)
-		LEFT JOIN adempiere.amn_concept_types_proc  as ctp 	 ON (ctp.amn_concept_types_proc_id= pyr_d.amn_concept_types_proc_id)
-		LEFT JOIN Conceptos 			as cty 	 ON (cty.amn_concept_types_id= ctp.amn_concept_types_id)
-		LEFT JOIN adempiere.amn_process  					as prc 	 ON (prc.amn_process_id= pyr.amn_process_id)
+		INNER JOIN adempiere.amn_payroll_detail 		as pyr_d ON (pyr_d.amn_payroll_id= pyr.amn_payroll_id)
+		INNER JOIN adempiere.amn_concept_types_proc  as ctp 	 ON (ctp.amn_concept_types_proc_id= pyr_d.amn_concept_types_proc_id)
+		INNER JOIN Conceptos 			as cty 	 ON (cty.amn_concept_types_id= ctp.amn_concept_types_id)
+		INNER JOIN adempiere.amn_process  					as prc 	 ON (prc.amn_process_id= pyr.amn_process_id)
 		INNER JOIN adempiere.amn_employee as emp ON (emp.amn_employee_id= pyr.amn_employee_id)
-		LEFT JOIN adempiere.amn_department as dep ON (emp.amn_department_id = dep.amn_department_id)
-		LEFT JOIN adempiere.amn_jobtitle as jtt ON (emp.amn_jobtitle_id= jtt.amn_jobtitle_id)
-		LEFT JOIN adempiere.c_bpartner 						as cbp 	 ON (emp.c_bpartner_id= cbp.c_bpartner_id)
-		LEFT JOIN adempiere.amn_period   					as prd 	 ON (prd.amn_period_id= pyr.amn_period_id)
-		LEFT JOIN adempiere.amn_location 					as lct 	 ON (lct.amn_location_id= pyr.amn_location_id)
-		LEFT JOIN adempiere.amn_contract 					as amc 	 ON (amc.amn_contract_id= pyr.amn_contract_id)	 
-		INNER JOIN adempiere.ad_org   as org ON (org.ad_org_id = pyr.ad_org_id)
+		INNER JOIN adempiere.ad_org   as org ON (org.ad_org_id = emp.ad_orgto_id)
+		INNER JOIN adempiere.amn_period   					as prd 	 ON (prd.amn_period_id= pyr.amn_period_id)
+		INNER JOIN adempiere.amn_department as dep ON (emp.amn_department_id = dep.amn_department_id)
+		INNER JOIN adempiere.amn_jobtitle as jtt ON (emp.amn_jobtitle_id= jtt.amn_jobtitle_id)
+		INNER JOIN adempiere.c_bpartner 						as cbp 	 ON (emp.c_bpartner_id= cbp.c_bpartner_id)
+		INNER JOIN adempiere.amn_location 					as lct 	 ON (lct.amn_location_id= emp.amn_location_id)
+		INNER JOIN adempiere.amn_contract 					as amc 	 ON (amc.amn_contract_id= emp.amn_contract_id)	 
 		LEFT JOIN c_currency curr1 on pyr.c_currency_id = curr1.c_currency_id
 		LEFT JOIN c_currency_trl currt1 on curr1.c_currency_id = currt1.c_currency_id and currt1.ad_language = (SELECT AD_Language FROM AD_Client WHERE AD_Client_ID=$P{AD_Client_ID})
 		LEFT JOIN c_currency curr2 on curr2.c_currency_id = $P{C_Currency_ID}
@@ -333,10 +335,11 @@ SELECT
 	    LEFT JOIN adempiere.ad_image as img1 ON (cliinfo.logoreport_id = img1.ad_image_id)
 	    INNER JOIN adempiere.ad_orginfo as orginfo ON (pyr.ad_org_id = orginfo.ad_org_id)
 		LEFT JOIN adempiere.ad_image as img2 ON (orginfo.logo_id = img2.ad_image_id)
-		WHERE prc.value= 'NN' AND pyr.ad_client_id=  $P{AD_Client_ID}  
-		AND ( CASE WHEN ( $P{AD_Org_ID} IS NULL OR $P{AD_Org_ID} = 0 OR pyr.ad_org_id = $P{AD_Org_ID} ) THEN 1=1 ELSE 1=0 END ) 
+		WHERE pyr.ad_client_id=  $P{AD_Client_ID}  
+			AND ( CASE WHEN ( $P{AD_Org_ID} IS NULL OR $P{AD_Org_ID} = 0 OR pyr.ad_org_id = $P{AD_Org_ID} ) THEN 1=1 ELSE 1=0 END ) 
 		    AND ( CASE WHEN ( $P{AMN_Location_ID} IS NULL OR lct.amn_location_id= $P{AMN_Location_ID} ) THEN 1=1 ELSE 1=0 END )
-			AND ( CASE WHEN ( $P{AMN_Contract_ID}  IS NULL OR amc.amn_contract_id= $P{AMN_Contract_ID} ) THEN 1=1 ELSE 1=0 END )
+		    AND ( CASE WHEN ( $P{AMN_Process_ID}  IS NULL OR prc.amn_process_id= $P{AMN_Process_ID} ) THEN 1=1 ELSE 1=0 END )
+			AND ( CASE WHEN ( $P{AMN_Contract_ID}  IS NULL OR emp.amn_contract_id= $P{AMN_Contract_ID} ) THEN 1=1 ELSE 1=0 END )
 			AND ( CASE WHEN ( $P{AMN_Period_ID}  IS NULL OR prd.amn_period_id= $P{AMN_Period_ID} ) THEN 1=1 ELSE 1=0 END )
 		    AND ( CASE WHEN ( $P{AMN_Employee_ID}  IS NULL OR emp.amn_employee_id= $P{AMN_Employee_ID} ) THEN  1=1 ELSE 1=0 END )
 		    AND ( CASE WHEN ( $P{isShowZERO} = 'Y') OR ($P{isShowZERO} = 'N' 
@@ -344,11 +347,10 @@ SELECT
 	) AS recibo
 	GROUP BY org_value, org_name, rep_logo, value2,name2, calcorder2, amndateend, isshow, c_value,
 	departamento, amn_employee_id, value_emp, empleado, fecha_ingreso, paymenttype, cargo, amn_location_id, location_value, location_name, nro_id, amn_payroll_id,
-	amn_payroll_detail_id, documentno, amn_period_id, periodo, amndateini, amndateend, amountallocated_t, amountdeducted_t,
+	amn_process_id, amn_payroll_detail_id, documentno, amn_period_id, periodo, amndateini, amndateend, amountallocated_t, amountdeducted_t,
 	iso_code1, iso_code2, cursymbol1, currname1, cursymbol2, currname2, currencyrate
 	ORDER BY  org_value, location_value, value_emp, documentno, calcorder2
-) AS recibocur
-]]>
+) AS recibocur]]>
 	</queryString>
 	<field name="org_value" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.name" value="org_value"/>
@@ -450,6 +452,11 @@ SELECT
 		<property name="com.jaspersoft.studio.field.label" value="amn_payroll_id"/>
 		<property name="com.jaspersoft.studio.field.tree.path" value="amn_payroll"/>
 	</field>
+	<field name="amn_process_id" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="amn_process_id"/>
+		<property name="com.jaspersoft.studio.field.label" value="amn_process_id"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="amn_process"/>
+	</field>
 	<field name="amn_payroll_detail_id" class="java.math.BigDecimal">
 		<property name="com.jaspersoft.studio.field.name" value="amn_payroll_detail_id"/>
 		<property name="com.jaspersoft.studio.field.label" value="amn_payroll_detail_id"/>
@@ -475,7 +482,7 @@ SELECT
 		<property name="com.jaspersoft.studio.field.label" value="amndateini"/>
 		<property name="com.jaspersoft.studio.field.tree.path" value="amn_period"/>
 	</field>
-	<field name="COLUMN_27" class="java.sql.Timestamp">
+	<field name="COLUMN_28" class="java.sql.Timestamp">
 		<property name="com.jaspersoft.studio.field.name" value="amndateend"/>
 		<property name="com.jaspersoft.studio.field.label" value="amndateend"/>
 		<property name="com.jaspersoft.studio.field.tree.path" value="amn_period"/>
