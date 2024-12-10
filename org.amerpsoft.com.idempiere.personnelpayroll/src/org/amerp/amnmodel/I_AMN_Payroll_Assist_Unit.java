@@ -156,4 +156,17 @@ public interface I_AMN_Payroll_Assist_Unit
 	  * Search key for the record in the format required - must be unique
 	  */
 	public String getValue();
+
+    /** Column name WorkCode */
+    public static final String COLUMNNAME_WorkCode = "WorkCode";
+
+	/** Set WorkCode.
+	  * Work Code
+	  */
+	public void setWorkCode (String WorkCode);
+
+	/** Get WorkCode.
+	  * Work Code
+	  */
+	public String getWorkCode();
 }
