@@ -1,5 +1,5 @@
 -- Personnel Payroll Attendance
---
+-- Version 2
 SELECT * FROM
 (
 	-- REPORT HEADER
@@ -24,44 +24,44 @@ SELECT * FROM
 	WHERE cli.ad_client_id = $P{AD_Client_ID} AND CASE WHEN ($P{AD_Org_ID} IS NULL OR $P{AD_Org_ID} = 0 OR org.ad_org_id = $P{AD_Org_ID} ) THEN 1 = 1 ELSE 1 = 0 END
 ) as header_info
   FULL JOIN
- (SELECT DISTINCT
+ (SELECT
      -- ORGANIZACIÓN
-     pyr_asp.ad_client_id as client_id, pyr_asp.ad_org_id as org_id,
+     emp.ad_client_id as client_id, emp.ad_org_id as org_id,
      -- LOCATION
      lct.amn_location_id, lct.value as loc_value, COALESCE(lct.name, lct.description) as localidad,
-     CASE WHEN ( $P{AMN_Location_ID} IS NULL OR lct.amn_location_id= $P{AMN_Location_ID} ) THEN 1 ELSE 0 END AS imp_localidad,
-     -- SHIFT
-     shf.value as codigo_shift, COALESCE(shf.name, shf.description) as nombre_shift,
-     CASE WHEN ( $P{AMN_Shift_ID} IS NULL OR shf.amn_shift_id= $P{AMN_Shift_ID} ) THEN 1 ELSE 0 END AS imp_shift, 
      -- CONTRACT
-     amc.value as c_value, COALESCE(amc.name, amc.description) as c_tipo, 
-     CASE WHEN ( $P{AMN_Contract_ID} IS NULL OR amc.amn_contract_id= $P{AMN_Contract_ID} ) THEN 1 ELSE 0 END AS imp_contrato, 
+     amc.amn_contract_id, amc.value as c_value, COALESCE(amc.name, amc.description) as c_tipo, 
      -- EMPLOYEE
-     emp.amn_employee_id, emp.value as value_emp, emp.name as nombre_emp, emp.biocode,
-     CASE WHEN ( $P{AMN_Employee_ID} IS NULL OR emp.amn_employee_id= $P{AMN_Employee_ID} ) THEN 1 ELSE 0 END AS imp_empleado,  
+     emp.amn_employee_id, emp.value as value_emp, emp.name as nombre_emp, emp.biocode, 
+     gs.fecha,
      -- BPARTNER
      cbp.taxid as nro_id,
+     -- SHIFT
+     COALESCE(shf.amn_shift_id, CAST(0 AS int)) AS  amn_shift_id,
+     COALESCE(shf.value,'') as codigo_shift, 
+     COALESCE(shf.name, shf.description,'') as nombre_shift,
      -- PAYROLL_ASSIST_PROC
-     pyr_asp.description as observaciones, pyr_asp.event_date as fecha,
-     CASE WHEN pyr_asp.dayofweek= '2' THEN 'Lunes'
-          WHEN pyr_asp.dayofweek= '3' THEN 'Martes'
-          WHEN pyr_asp.dayofweek= '4' THEN 'Miércoles'
-          WHEN pyr_asp.dayofweek= '5' THEN 'Jueves'
-          WHEN pyr_asp.dayofweek= '6' THEN 'Viernes'
-          WHEN pyr_asp.dayofweek= '7' THEN 'Sábado'
-          WHEN pyr_asp.dayofweek= '1' THEN 'Domingo'
-     END as dia_semana, 
+     COALESCE(pyr_asp.description,'') as observaciones, 
+     COALESCE(pyr_asp.event_date,gs.fecha) as event_date,
+     CASE WHEN TO_CHAR(gs.fecha, 'D') = '2' THEN 'Lunes'
+          WHEN TO_CHAR(gs.fecha, 'D') = '3' THEN 'Martes'
+          WHEN TO_CHAR(gs.fecha, 'D') = '4' THEN 'Miércoles'
+          WHEN TO_CHAR(gs.fecha, 'D') = '5' THEN 'Jueves'
+          WHEN TO_CHAR(gs.fecha, 'D') = '6' THEN 'Viernes'
+          WHEN TO_CHAR(gs.fecha, 'D') = '7' THEN 'Sábado'
+          WHEN TO_CHAR(gs.fecha, 'D') = '1' THEN 'Domingo'
+     END as dia_semana,
      CONCAT(
-	   CASE WHEN CAST(extract(day from pyr_asp.event_date) as integer) < 10 THEN CONCAT('0', CAST(extract(day from pyr_asp.event_date) as text))
-	        ELSE CAST(extract(day from pyr_asp.event_date) as text)
+	   CASE WHEN CAST(extract(day from gs.fecha) as integer) < 10 THEN CONCAT('0', CAST(extract(day from gs.fecha) as text))
+	        ELSE CAST(extract(day from gs.fecha) as text)
 	   END
      ) as dd,
      CONCAT(
-	   CASE WHEN CAST(extract(month from pyr_asp.event_date) as integer) < 10 THEN CONCAT('0', CAST(extract(month from pyr_asp.event_date) as text))
-	        ELSE CAST(extract(month from pyr_asp.event_date) as text)
+	   CASE WHEN CAST(extract(month from gs.fecha) as integer) < 10 THEN CONCAT('0', CAST(extract(month from gs.fecha) as text))
+	        ELSE CAST(extract(month from gs.fecha) as text)
 	   END
      ) as mm,
-     CAST(extract(year from pyr_asp.event_date) as text) as aaaa,
+     CAST(extract(year from gs.fecha) as text) as aaaa,
           CONCAT(
 	   CASE WHEN CAST(extract(hour from pyr_asp.shift_in1) as integer) < 10 THEN CONCAT('0', CAST(extract(hour from pyr_asp.shift_in1) as text))
 	        ELSE CAST(extract(hour from pyr_asp.shift_in1) as text)
@@ -94,20 +94,33 @@ SELECT * FROM
 		ELSE CAST(extract(minute from pyr_asp.shift_out2) as text)
 	   END
 	  ) as s2,
-	  pyr_asp.descanso, pyr_asp.excused,
+	  COALESCE(pyr_asp.descanso,'N') AS descanso, 
+	  COALESCE(pyr_asp.excused,'N') AS excused,
 	  CASE WHEN nbd.date1 IS NOT NULL THEN 'Y' ELSE 'N' END as feriado,
-	  pyr_asp.shift_hed as hed, pyr_asp.shift_hen as hen, pyr_asp.shift_hnd as hnd, pyr_asp.shift_hnn as hnn,
-	  pyr_asp.shift_attendance as bono_asist, pyr_asp.shift_attendancebonus as bono_assistpuntual
-        FROM adempiere.amn_payroll_assist_proc as pyr_asp
-	 LEFT JOIN adempiere.amn_employee as emp ON (pyr_asp.amn_employee_id = emp.amn_employee_id)
-	 LEFT JOIN adempiere.amn_contract as amc ON (emp.amn_contract_id = amc.amn_contract_id)
-	 LEFT JOIN adempiere.c_bpartner as cbp ON (emp.c_bpartner_id = cbp.c_bpartner_id)
-	 LEFT JOIN adempiere.amn_location as lct ON (emp.amn_location_id= lct.amn_location_id)
+	  COALESCE(pyr_asp.shift_hed, CAST(0 AS int)) AS  hed, 
+	  COALESCE(pyr_asp.shift_hen, CAST(0 AS int)) as hen, 
+	  COALESCE(pyr_asp.shift_hnd, CAST(0 AS int)) as hnd, 
+	  COALESCE(pyr_asp.shift_hnn, CAST(0 AS int)) as hnn,
+	  COALESCE(pyr_asp.shift_attendance, CAST(0 AS int)) as bono_asist, 
+	  COALESCE(pyr_asp.shift_attendancebonus, CAST(0 AS int)) as bono_assistpuntual
+     FROM adempiere.amn_employee as emp
+	 INNER JOIN adempiere.amn_contract as amc ON (emp.amn_contract_id = amc.amn_contract_id)
+	 INNER JOIN adempiere.c_bpartner as cbp ON (emp.c_bpartner_id = cbp.c_bpartner_id)
+	 INNER JOIN adempiere.amn_location as lct ON (emp.amn_location_id= lct.amn_location_id)
+	 CROSS JOIN generate_series(
+	    DATE($P{DateIni}),
+	    DATE($P{DateEnd}),
+	    INTERVAL '1 day'
+	 ) AS gs(fecha)
+	 LEFT JOIN adempiere.amn_payroll_assist_proc as pyr_asp ON (pyr_asp.amn_employee_id = emp.amn_employee_id AND pyr_asp.event_date = gs.fecha)
 	 LEFT JOIN adempiere.amn_shift as shf ON (shf.amn_shift_id= pyr_asp.amn_shift_id)
 	 LEFT JOIN adempiere.c_nonbusinessday as nbd ON (nbd.date1= pyr_asp.event_date)
+	 WHERE emp.isactive='Y' AND emp.status NOT IN ('R')
 	) as asistencia ON (1= 0)
 WHERE (imp_header= 1) OR (client_id= $P{AD_Client_ID} AND org_id= $P{AD_Org_ID}
-  AND imp_localidad= 1 AND imp_shift= 1 AND imp_contrato= 1 AND imp_empleado= 1
+  AND CASE WHEN ( $P{AMN_Location_ID} IS NULL OR asistencia.amn_location_id= $P{AMN_Location_ID} ) THEN 1=1 ELSE 1=0 END     
+  AND CASE WHEN ( $P{AMN_Contract_ID} IS NULL OR asistencia.amn_contract_id= $P{AMN_Contract_ID} ) THEN 1=1 ELSE 1=0 END  
+  AND CASE WHEN ( $P{AMN_Employee_ID} IS NULL OR asistencia.amn_employee_id= $P{AMN_Employee_ID} ) THEN 1=1 ELSE 1=0 END  
   AND fecha BETWEEN  DATE($P{DateIni})  AND  DATE($P{DateEnd})
   )
 ORDER BY asistencia.c_value, asistencia.loc_value, asistencia.value_emp, asistencia.fecha, header_info ASC
