@@ -36,12 +36,15 @@
 	<parameter name="isShowZERO" class="java.lang.String">
 		<defaultValueExpression><![CDATA["N"]]></defaultValueExpression>
 	</parameter>
-	<parameter name="isSummary" class="java.lang.String">
+	<parameter name="IsSummary" class="java.lang.String">
 		<defaultValueExpression><![CDATA["N"]]></defaultValueExpression>
 	</parameter>
 	<parameter name="sign1" class="java.lang.String"/>
 	<parameter name="sign2" class="java.lang.String"/>
 	<parameter name="sign3" class="java.lang.String"/>
+	<parameter name="RESOURCE_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
 	<queryString language="SQL">
 		<![CDATA[-- PayrollEmployeeLeaves
 -- Payroll Employee Leaves V2
@@ -203,8 +206,7 @@ SELECT * FROM
 WHERE (imp_header = 1) OR 
 	(leaves.ad_client_id= $P{AD_Client_ID} 
 	AND ( CASE WHEN ( $P{AD_Org_ID}  IS NULL OR $P{AD_Org_ID} = 0 OR leaves.ad_org_id= $P{AD_Org_ID} ) THEN 1=1 ELSE 1=0 END ) )
-ORDER BY  leaves.emp_org_value, leaves.c_value, leaves.location_value, leaves.emp_value, leaves.report_date, header_info ASC
-]]>
+ORDER BY  leaves.emp_org_value, leaves.c_value, leaves.location_value, leaves.emp_value, leaves.report_date, header_info ASC]]>
 	</queryString>
 	<field name="rep_client_id" class="java.math.BigDecimal">
 		<property name="com.jaspersoft.studio.field.name" value="rep_client_id"/>
@@ -876,7 +878,7 @@ ORDER BY  leaves.emp_org_value, leaves.c_value, leaves.location_value, leaves.em
 		</groupHeader>
 		<groupFooter>
 			<band height="12">
-				<printWhenExpression><![CDATA[$F{c_tipo}!= null ]]></printWhenExpression>
+				<printWhenExpression><![CDATA[$F{c_tipo}!= null]]></printWhenExpression>
 				<textField evaluationTime="Group" evaluationGroup="Group_porContrato" isBlankWhenNull="true">
 					<reportElement mode="Transparent" x="0" y="0" width="570" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="bdc3898e-fc8a-4b9d-b63b-aabdb0ecb3b6">
 						<property name="local_mesure_unitheight" value="pixel"/>
@@ -1352,6 +1354,7 @@ ORDER BY  leaves.emp_org_value, leaves.c_value, leaves.location_value, leaves.em
 					<reportElement isPrintRepeatedValues="false" x="90" y="12" width="280" height="12" isRemoveLineWhenBlank="true" uuid="0f1db293-62a1-4877-aaaf-3d0e28e3e26d">
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+						<printWhenExpression><![CDATA[$P{IsSummary}.compareToIgnoreCase( "N" )==0]]></printWhenExpression>
 					</reportElement>
 					<box leftPadding="5"/>
 					<textElement textAlignment="Left" verticalAlignment="Middle">
@@ -1363,6 +1366,7 @@ ORDER BY  leaves.emp_org_value, leaves.c_value, leaves.location_value, leaves.em
 					<reportElement isPrintRepeatedValues="false" x="370" y="12" width="200" height="12" isRemoveLineWhenBlank="true" uuid="1f30a0d9-613c-400a-ac3f-41bc65c6d964">
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+						<printWhenExpression><![CDATA[$P{IsSummary}.compareToIgnoreCase( "N" )==0]]></printWhenExpression>
 					</reportElement>
 					<box leftPadding="5"/>
 					<textElement textAlignment="Left" verticalAlignment="Middle">
@@ -1375,7 +1379,7 @@ ORDER BY  leaves.emp_org_value, leaves.c_value, leaves.location_value, leaves.em
 		<groupFooter>
 			<band height="13">
 				<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				<printWhenExpression><![CDATA[$P{isSummary}.compareToIgnoreCase("N" )==0 && $F{amn_employee_id}!= null]]></printWhenExpression>
+				<printWhenExpression><![CDATA[$P{IsSummary}.compareToIgnoreCase("N" )==0 && $F{amn_employee_id}!= null]]></printWhenExpression>
 				<textField evaluationTime="Group" evaluationGroup="Group_porEmpleado" pattern="#,##0.00">
 					<reportElement mode="Transparent" x="570" y="0" width="40" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="e37da657-bddf-4d61-b129-273552af096f">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -1580,7 +1584,7 @@ ORDER BY  leaves.emp_org_value, leaves.c_value, leaves.location_value, leaves.em
 				<break>
 					<reportElement x="0" y="12" width="100" height="1" uuid="2cd7e634-4030-44ee-b5f5-9be29f4eac61">
 						<property name="com.jaspersoft.studio.unit.y" value="px"/>
-						<printWhenExpression><![CDATA[$P{isSummary}.compareToIgnoreCase( "N" )==0 && $F{amn_employee_id}!=null]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$P{IsSummary}.compareToIgnoreCase( "N" )==0 && $F{amn_employee_id}!=null]]></printWhenExpression>
 					</reportElement>
 				</break>
 			</band>
@@ -1676,6 +1680,26 @@ ORDER BY  leaves.emp_org_value, leaves.c_value, leaves.location_value, leaves.em
 					<font fontName="Courier New" size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{leaves_all_txt}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="370" y="14" width="960" height="14" isRemoveLineWhenBlank="true" printWhenGroupChanges="Group_porContrato" uuid="d71ae886-06b8-44ed-b62e-ff830fd7b727">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="5"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="12" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($P{DateIni} != null ? 
+    "Fecha desde " + new SimpleDateFormat("dd/MM/yyyy").format($P{DateIni}) : 
+    "Fecha desde " + new SimpleDateFormat("dd/MM/yyyy").format(new Date(new Date().getYear(), 0, 1)) )
++ " hasta " + 
+($P{DateEnd} != null ? 
+    new SimpleDateFormat("dd/MM/yyyy").format($P{DateEnd}) : 
+    new SimpleDateFormat("dd/MM/yyyy").format(new Date(new Date().getYear(), 11, 31)))]]></textFieldExpression>
 			</textField>
 		</band>
 	</pageHeader>
@@ -1859,19 +1883,18 @@ ORDER BY  leaves.emp_org_value, leaves.c_value, leaves.location_value, leaves.em
 	</columnHeader>
 	<detail>
 		<band height="12">
-			<printWhenExpression><![CDATA[$P{isSummary}.compareToIgnoreCase("N" )==0]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$P{IsSummary}.compareToIgnoreCase("N" )==0]]></printWhenExpression>
 			<textField textAdjust="StretchHeight">
 				<reportElement stretchType="RelativeToTallestObject" x="90" y="0" width="280" height="12" uuid="a78ffdbd-d42b-4a83-b499-7d11134c95fd">
 					<property name="local_mesure_unitheight" value="pixel"/>
-					<printWhenExpression><![CDATA[$P{isSummary}.compareToIgnoreCase("N" )==0]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$P{IsSummary}.compareToIgnoreCase("N" )==0]]></printWhenExpression>
 				</reportElement>
 				<box leftPadding="0" rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
 					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_date}).substring(0,1).toUpperCase() + 
-new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_date}).substring(1).toLowerCase()
-]]></textFieldExpression>
+new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_date}).substring(1).toLowerCase()]]></textFieldExpression>
 			</textField>
 			<image>
 				<reportElement x="1024" y="0" width="12" height="12" uuid="2ce23824-fbca-4713-893f-377a1cb08786">
@@ -1879,7 +1902,7 @@ new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_dat
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<printWhenExpression><![CDATA[$F{va}.compareTo( BigDecimal.ZERO ) != 0]]></printWhenExpression>
 				</reportElement>
-				<imageExpression><![CDATA["check.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{RESOURCE_DIR} + "check.png"]]></imageExpression>
 			</image>
 			<image>
 				<reportElement x="704" y="0" width="12" height="12" uuid="48135480-8ebe-46ce-9115-085d8f0ec534">
@@ -1887,7 +1910,7 @@ new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_dat
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<printWhenExpression><![CDATA[$F{dl}.compareTo( BigDecimal.ZERO ) != 0]]></printWhenExpression>
 				</reportElement>
-				<imageExpression><![CDATA["check.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{RESOURCE_DIR} + "check.png"]]></imageExpression>
 			</image>
 			<image>
 				<reportElement x="584" y="0" width="12" height="12" uuid="c78308c3-3894-45a5-ab8e-5002634b9392">
@@ -1895,7 +1918,7 @@ new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_dat
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<printWhenExpression><![CDATA[$F{aj}.compareTo( BigDecimal.ZERO ) != 0]]></printWhenExpression>
 				</reportElement>
-				<imageExpression><![CDATA["check.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{RESOURCE_DIR} + "check.png"]]></imageExpression>
 			</image>
 			<image>
 				<reportElement x="624" y="0" width="12" height="12" uuid="10616027-cbda-4033-b4d0-19e23ac84035">
@@ -1903,7 +1926,7 @@ new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_dat
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<printWhenExpression><![CDATA[$F{co}.compareTo( BigDecimal.ZERO ) != 0]]></printWhenExpression>
 				</reportElement>
-				<imageExpression><![CDATA["check.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{RESOURCE_DIR} + "check.png"]]></imageExpression>
 			</image>
 			<image>
 				<reportElement x="664" y="0" width="12" height="12" uuid="36d8ac2b-6cd2-45cb-9ee2-ce09e7cbe301">
@@ -1911,7 +1934,7 @@ new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_dat
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<printWhenExpression><![CDATA[$F{du}.compareTo( BigDecimal.ZERO ) != 0]]></printWhenExpression>
 				</reportElement>
-				<imageExpression><![CDATA["check.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{RESOURCE_DIR} + "check.png"]]></imageExpression>
 			</image>
 			<image>
 				<reportElement x="744" y="0" width="12" height="12" uuid="aa3e2bfa-4ca7-4153-a652-a2c3b675f0df">
@@ -1919,7 +1942,7 @@ new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_dat
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<printWhenExpression><![CDATA[$F{ma}.compareTo( BigDecimal.ZERO ) != 0]]></printWhenExpression>
 				</reportElement>
-				<imageExpression><![CDATA["check.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{RESOURCE_DIR} + "check.png"]]></imageExpression>
 			</image>
 			<image>
 				<reportElement x="784" y="0" width="12" height="12" uuid="2cffcd88-4f53-48c5-b340-1edeecff0a09">
@@ -1927,7 +1950,7 @@ new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_dat
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<printWhenExpression><![CDATA[$F{mt}.compareTo( BigDecimal.ZERO ) != 0]]></printWhenExpression>
 				</reportElement>
-				<imageExpression><![CDATA["check.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{RESOURCE_DIR} + "check.png"]]></imageExpression>
 			</image>
 			<image>
 				<reportElement x="824" y="0" width="12" height="12" uuid="f745c4f4-dd80-4a50-99c9-b6f0ee1e0b07">
@@ -1935,7 +1958,7 @@ new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_dat
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<printWhenExpression><![CDATA[$F{la}.compareTo( BigDecimal.ZERO ) != 0]]></printWhenExpression>
 				</reportElement>
-				<imageExpression><![CDATA["check.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{RESOURCE_DIR} + "check.png"]]></imageExpression>
 			</image>
 			<image>
 				<reportElement x="864" y="0" width="12" height="12" uuid="952b890d-33c9-47e2-8c53-4b516f2596dd">
@@ -1943,7 +1966,7 @@ new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_dat
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<printWhenExpression><![CDATA[$F{rm}.compareTo( BigDecimal.ZERO ) != 0]]></printWhenExpression>
 				</reportElement>
-				<imageExpression><![CDATA["check.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{RESOURCE_DIR} + "check.png"]]></imageExpression>
 			</image>
 			<image>
 				<reportElement x="904" y="0" width="12" height="12" uuid="eb98d23c-0f56-4284-8f37-755efb3e73e7">
@@ -1951,7 +1974,7 @@ new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_dat
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<printWhenExpression><![CDATA[$F{pa}.compareTo( BigDecimal.ZERO ) != 0]]></printWhenExpression>
 				</reportElement>
-				<imageExpression><![CDATA["check.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{RESOURCE_DIR} + "check.png"]]></imageExpression>
 			</image>
 			<image>
 				<reportElement x="944" y="0" width="12" height="12" uuid="992b62d7-d832-4893-8925-1c5acabb7251">
@@ -1959,7 +1982,7 @@ new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_dat
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<printWhenExpression><![CDATA[$F{pr}.compareTo( BigDecimal.ZERO ) != 0]]></printWhenExpression>
 				</reportElement>
-				<imageExpression><![CDATA["check.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{RESOURCE_DIR} + "check.png"]]></imageExpression>
 			</image>
 			<image>
 				<reportElement x="984" y="0" width="12" height="12" uuid="12016b9d-bf45-4c71-864b-ce946cfc3905">
@@ -1967,7 +1990,7 @@ new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_dat
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<printWhenExpression><![CDATA[$F{su}.compareTo( BigDecimal.ZERO ) != 0]]></printWhenExpression>
 				</reportElement>
-				<imageExpression><![CDATA["check.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{RESOURCE_DIR} + "check.png"]]></imageExpression>
 			</image>
 			<image>
 				<reportElement x="1064" y="0" width="12" height="12" uuid="06f77532-f2f8-4879-ac94-0f806812e9ba">
@@ -1975,7 +1998,7 @@ new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_dat
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<printWhenExpression><![CDATA[$F{ps}.compareTo( BigDecimal.ZERO ) != 0]]></printWhenExpression>
 				</reportElement>
-				<imageExpression><![CDATA["check.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{RESOURCE_DIR} + "check.png"]]></imageExpression>
 			</image>
 			<image>
 				<reportElement x="1104" y="0" width="12" height="12" uuid="9e2046a0-34cf-4b9c-8ee7-64ec29ec336b">
@@ -1983,7 +2006,7 @@ new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_dat
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<printWhenExpression><![CDATA[$F{pe}.compareTo( BigDecimal.ZERO ) != 0]]></printWhenExpression>
 				</reportElement>
-				<imageExpression><![CDATA["check.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{RESOURCE_DIR} + "check.png"]]></imageExpression>
 			</image>
 			<image>
 				<reportElement x="1144" y="0" width="12" height="12" uuid="920cb19e-cb40-41f9-826c-a870ce9ec530">
@@ -1991,7 +2014,7 @@ new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_dat
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<printWhenExpression><![CDATA[$F{re}.compareTo( BigDecimal.ZERO ) != 0]]></printWhenExpression>
 				</reportElement>
-				<imageExpression><![CDATA["check.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{RESOURCE_DIR} + "check.png"]]></imageExpression>
 			</image>
 			<image>
 				<reportElement x="1184" y="0" width="12" height="12" uuid="b9a5af0a-63d5-4bee-b9f0-e63c0f01c209">
@@ -1999,12 +2022,12 @@ new SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format($F{report_dat
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<printWhenExpression><![CDATA[$F{li}.compareTo( BigDecimal.ZERO ) != 0]]></printWhenExpression>
 				</reportElement>
-				<imageExpression><![CDATA["check.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{RESOURCE_DIR} + "check.png"]]></imageExpression>
 			</image>
 			<textField textAdjust="StretchHeight">
 				<reportElement stretchType="RelativeToTallestObject" x="370" y="0" width="200" height="12" uuid="bb740f34-dbbb-4c4b-89e0-ed53051f7a60">
 					<property name="local_mesure_unitheight" value="pixel"/>
-					<printWhenExpression><![CDATA[$P{isSummary}.compareToIgnoreCase("N" )==0]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$P{IsSummary}.compareToIgnoreCase("N" )==0]]></printWhenExpression>
 				</reportElement>
 				<box leftPadding="5" rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
