@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Created with Jaspersoft Studio version 6.21.3.final using JasperReports Library version 6.21.3-4a3078d20785ebe464f18037d738d12fc98c13cf  -->
+<!-- Created with Jaspersoft Studio version 6.21.2.final using JasperReports Library version 6.21.2-8434a0bd7c3bbc37cbf916f2968d35e4b165821a  -->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="TrialBalanceOnePeriod_TreeOrg" language="groovy" pageWidth="1380" pageHeight="612" orientation="Landscape" columnWidth="1340" leftMargin="20" rightMargin="20" topMargin="30" bottomMargin="30" resourceBundle="TrialBalanceOnePeriod_TreeOrg" uuid="25135b22-f727-40d2-a00f-31a48f954dd5">
 	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
@@ -717,7 +717,7 @@ ORDER BY
 					<textFieldExpression><![CDATA[$F{codigo0}]]></textFieldExpression>
 				</textField>
 				<textField evaluationTime="Group" evaluationGroup="Group_Lev1">
-					<reportElement stretchType="RelativeToTallestObject" x="80" y="0" width="360" height="18" isRemoveLineWhenBlank="true" uuid="7715a03e-7b5c-4357-943c-8bc0c0d3249b">
+					<reportElement stretchType="RelativeToTallestObject" x="100" y="0" width="340" height="18" isRemoveLineWhenBlank="true" uuid="7715a03e-7b5c-4357-943c-8bc0c0d3249b">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 					</reportElement>
