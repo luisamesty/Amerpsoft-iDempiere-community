@@ -1,4 +1,10 @@
 &lArr;[COMMUNITY PLUGINS](../README.md) | [Home](../README.md)
+
+  <div>
+    🇬🇧 English | 🇪🇸 <a href="README_ES.md">Español</a>
+  </div>
+  
+  
 ## <b>ZK_Themes</b>
 
 <a name="readme-top"></a>
