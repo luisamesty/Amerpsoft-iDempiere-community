@@ -2,7 +2,7 @@
 <!-- Created with Jaspersoft Studio version 6.21.2.final using JasperReports Library version 6.21.2-8434a0bd7c3bbc37cbf916f2968d35e4b165821a  -->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="PayrollListByConcept" pageWidth="1130" pageHeight="612" orientation="Landscape" columnWidth="1090" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" resourceBundle="PayrollListByConcept" uuid="fd9f1ac1-4033-44f3-82af-663167512350">
 	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
-	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="idempiere-DEMO_LPY"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="idempiere-MO_LPY LOCAL"/>
 	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="477"/>
 	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="523"/>
 	<parameter name="AD_Client_ID" class="java.lang.Integer">
@@ -15,7 +15,7 @@
 	</parameter>
 	<parameter name="AMN_Process_ID" class="java.lang.Integer"/>
 	<parameter name="AMN_Contract_ID" class="java.lang.Integer"/>
-	<parameter name="AMN_Concept_Types_ID" class="java.lang.Integer"/>
+	<parameter name="AMN_Concept_Types_ID_List" class="java.lang.String"/>
 	<parameter name="AMN_Period_ID" class="java.lang.Integer"/>
 	<parameter name="AMN_Location_ID" class="java.lang.Integer"/>
 	<parameter name="ShowLocation" class="java.lang.String">
@@ -28,6 +28,11 @@
 	<queryString language="SQL">
 		<![CDATA[-- PayrollListByContractsConcepts
 -- Payroll List By Concept in a Period
+-- Parametro AMN_Concept_Types_ID_List:
+-- Configurar en Jasper como String
+-- Configurar en Idempiere: Chosen Multiple Selection Table
+-- Ejemplo  '1000017,1000015,1000133'
+-- Separados por comas los IDs, todo entre comilla simple
 SELECT * FROM
 (
 	-- REPORT HEADER
@@ -124,11 +129,13 @@ WHERE pyr.AD_Client_ID =$P{AD_Client_ID}
 	AND	( CASE WHEN ( $P{AMN_Process_ID}  IS NULL OR prc.amn_process_id= $P{AMN_Process_ID} ) THEN 1=1 ELSE 1=0 END )
 	AND ( CASE WHEN ( $P{AMN_Contract_ID}  IS NULL OR amc.amn_contract_id= $P{AMN_Contract_ID} ) THEN 1=1 ELSE 1=0 END )
 	AND ( CASE WHEN ( $P{AMN_Period_ID}  IS NULL OR prd.amn_period_id= $P{AMN_Period_ID} ) THEN 1=1 ELSE 1=0 END )
-	AND ( CASE WHEN ( $P{AMN_Concept_Types_ID}  IS NULL OR ctp.amn_concept_types_id= $P{AMN_Concept_Types_ID} ) THEN 1=1 ELSE 1=0 END )
+	AND ($P{AMN_Concept_Types_ID_List} IS NULL OR $P{AMN_Concept_Types_ID_List} = '' 
+          OR ctp.amn_concept_types_id = ANY(string_to_array($P{AMN_Concept_Types_ID_List}, ',')::int[]) )
 	) as nomina ON (1= 0)
 WHERE (imp_header= 1) OR (client_id= $P{AD_Client_ID}
 	AND ( CASE WHEN ( $P{AD_Org_ID}  IS NULL OR $P{AD_Org_ID} = 0 OR org_id= $P{AD_Org_ID} ) THEN 1=1 ELSE 1=0 END ) )
-ORDER BY  nomina.proceso, nomina.c_value, nomina.amndateini, nomina.loc_value ASC, nomina.calcorder ASC, nomina.value_emp ASC]]>
+ORDER BY  nomina.proceso, nomina.c_value, nomina.amndateini, nomina.loc_value ASC, nomina.calcorder ASC, nomina.value_emp ASC
+]]>
 	</queryString>
 	<field name="rep_client_id" class="java.math.BigDecimal">
 		<property name="com.jaspersoft.studio.field.name" value="rep_client_id"/>
