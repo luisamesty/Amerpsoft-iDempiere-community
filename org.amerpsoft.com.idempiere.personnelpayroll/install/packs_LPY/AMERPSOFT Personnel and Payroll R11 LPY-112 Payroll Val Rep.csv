@@ -1,0 +1,27 @@
+AD_Org_ID[Name],AD_Package_Exp_ID[Name],Line,Type,AD_EntityType_ID[EntityType],AD_Menu_ID[Name],FileName,File_Directory,Target_Directory,Destination_FileName,Destination_Directory,AD_Table_ID[Name],DBType,SQLStatement,AD_Package_Code_Old,AD_Package_Code_New,AD_Form_ID[Name],AD_Process_ID[Value],AD_Workflow_ID[Value],AD_Window_ID[Name],AD_Role_ID[Name],AD_ReportView_ID[Name],AD_ImpFormat_ID[Name],AD_Val_Rule_ID[Name],AD_Message_ID[Value],AD_PrintFormat_ID[Name],ReleaseNo,Description,AD_Reference_ID[Name],AD_ModelValidator_ID[Name],AD_InfoWindow_ID[Name],ExecCode
+*,AMERPSOFT Personnel and Payroll R11 LPY-112 Payroll Val Rep,1000,REF,,,,,,,,,ALL,,,,,,,,,,,,,,,,AMN_Concept_Types_Selected,,,
+*,AMERPSOFT Personnel and Payroll R11 LPY-112 Payroll Val Rep,1500,V,,,,,,,,,ALL,,,,,,,,,,,AMN_Concept_Types Selected Process/Contract,,,,,,,,
+*,AMERPSOFT Personnel and Payroll R11 LPY-112 Payroll Val Rep,3000,SQL,,,,,,,,,ALL,"-- 1. Borrar adjuntos previos (Archivos Jasper .jrxml/.jasper)
+DELETE FROM AD_Attachment 
+WHERE AD_Table_ID = 284 
+  AND Record_ID IN (
+    SELECT AD_Process_ID 
+    FROM AD_Process 
+    WHERE Value IN (
+        'AmperRepPayrollListbyConcepts'
+    )
+);
+
+-- 2. Borrar parámetros previos (Evita conflictos de SeqNo y duplicados)
+DELETE FROM AD_Process_Para 
+WHERE AD_Process_ID IN (
+    SELECT AD_Process_ID 
+    FROM AD_Process 
+    WHERE Value IN (
+        'AmperRepPayrollListbyConcepts'
+    )
+);",,,,,,,,,,,,,,,,,,
+*,AMERPSOFT Personnel and Payroll R11 LPY-112 Payroll Val Rep,3100,P,,,,,,,,,ALL,,,,,AmperRepPayrollListbyConcepts,,,,,,,,,,,,,,
+*,AMERPSOFT Personnel and Payroll R11 LPY-112 Payroll Val Rep,3200,P,,,,,,,,,ALL,,,,,AmperRepPayrollListbyConceptsXlsx,,,,,,,,,,,,,,
+*,AMERPSOFT Personnel and Payroll R11 LPY-112 Payroll Val Rep,8300,M,,Amper Payroll List by Concepts Report Xlsx,,,,,,,ALL,,,,,,,,,,,,,,,,,,,
+*,AMERPSOFT Personnel and Payroll R11 LPY-112 Payroll Val Rep,10000,D,,,,,,,,Package Exp.,ALL,SELECT * FROM AD_Package_Exp WHERE AD_Package_Exp_UU='610fd86b-cc58-4816-b896-4d1e77747ad7';AD_Package_Exp_Detail,,,,,,,,,,,,,,,,,,

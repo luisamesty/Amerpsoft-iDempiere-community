@@ -23,6 +23,7 @@ import java.util.Map;
 // Import all your Process classes
 import org.amerp.process.*;
 import org.amerp.process.imp.*;
+import org.amerp.reportxlsx.AMNPayrollListByConceptXlsx;
 
 public class AMNProcessFactory implements IProcessFactory {
 
@@ -69,6 +70,11 @@ public class AMNProcessFactory implements IProcessFactory {
         processClasses.put("org.amerp.process.imp.AMNImportSalarySocialBenefits", AMNImportSalarySocialBenefits.class);
         processClasses.put("org.amerp.process.imp.AMNImportEmployee", AMNImportEmployee.class);
         processClasses.put("org.amerp.process.imp.AMNImportPayrollAssistRow", AMNImportPayrollAssistRow.class);
+        processClasses.put("org.amerp.process.imp.AMNHouseKeepingPayrollAssist", AMNHouseKeepingPayrollAssist.class);
+        // Xlsx Process
+        //  
+        processClasses.put("org.amerp.reportxlsx.AMNPayrollListByConceptXlsx", AMNPayrollListByConceptXlsx.class);
+        
     }
 
     @Override

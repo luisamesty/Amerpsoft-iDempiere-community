@@ -1,5 +1,10 @@
 -- PayrollListByContractsConcepts
 -- Payroll List By Concept in a Period
+-- Parametro AMN_Concept_Types_ID_List:
+-- Configurar en Jasper como String
+-- Configurar en Idempiere: Chosen Multiple Selection Table
+-- Ejemplo  '1000017,1000015,1000133'
+-- Separados por comas los IDs, todo entre comilla simple
 SELECT * FROM
 (
 	-- REPORT HEADER
@@ -96,7 +101,8 @@ WHERE pyr.AD_Client_ID =$P{AD_Client_ID}
 	AND	( CASE WHEN ( $P{AMN_Process_ID}  IS NULL OR prc.amn_process_id= $P{AMN_Process_ID} ) THEN 1=1 ELSE 1=0 END )
 	AND ( CASE WHEN ( $P{AMN_Contract_ID}  IS NULL OR amc.amn_contract_id= $P{AMN_Contract_ID} ) THEN 1=1 ELSE 1=0 END )
 	AND ( CASE WHEN ( $P{AMN_Period_ID}  IS NULL OR prd.amn_period_id= $P{AMN_Period_ID} ) THEN 1=1 ELSE 1=0 END )
-	AND ( CASE WHEN ( $P{AMN_Concept_Types_ID}  IS NULL OR ctp.amn_concept_types_id= $P{AMN_Concept_Types_ID} ) THEN 1=1 ELSE 1=0 END )
+	AND ($P{AMN_Concept_Types_ID_List} IS NULL OR $P{AMN_Concept_Types_ID_List} = '' 
+          OR ctp.amn_concept_types_id = ANY(string_to_array($P{AMN_Concept_Types_ID_List}, ',')::int[]) )
 	) as nomina ON (1= 0)
 WHERE (imp_header= 1) OR (client_id= $P{AD_Client_ID}
 	AND ( CASE WHEN ( $P{AD_Org_ID}  IS NULL OR $P{AD_Org_ID} = 0 OR org_id= $P{AD_Org_ID} ) THEN 1=1 ELSE 1=0 END ) )
