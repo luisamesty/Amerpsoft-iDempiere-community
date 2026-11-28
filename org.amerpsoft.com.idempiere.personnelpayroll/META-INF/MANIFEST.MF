@@ -39,6 +39,7 @@ Bundle-ActivationPolicy: lazy
 Import-Package: net.sf.jasperreports.engine,
  javax.sql,
  org.apache.poi.ss.usermodel;version="[5.2.0,6.0.0)",
+ org.apache.poi.ss.util,
  org.apache.poi.xssf.usermodel;version="[5.2.0,6.0.0)",
  org.amerp.amndocument,
  org.compiere.model,
