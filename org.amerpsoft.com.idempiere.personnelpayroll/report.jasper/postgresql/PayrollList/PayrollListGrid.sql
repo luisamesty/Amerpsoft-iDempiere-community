@@ -286,7 +286,7 @@ SELECT
 		INNER JOIN Conceptos 			as cty 	 ON (cty.amn_concept_types_id= ctp.amn_concept_types_id)
 		INNER JOIN adempiere.amn_process  					as prc 	 ON (prc.amn_process_id= pyr.amn_process_id)
 		INNER JOIN adempiere.amn_employee as emp ON (emp.amn_employee_id= pyr.amn_employee_id)
-		INNER JOIN adempiere.ad_org   as org ON (org.ad_org_id = emp.ad_orgto_id)
+		INNER JOIN adempiere.ad_org   as org ON (org.ad_org_id = pyr.ad_org_id)
 		INNER JOIN adempiere.amn_period   					as prd 	 ON (prd.amn_period_id= pyr.amn_period_id)
 		INNER JOIN adempiere.amn_department as dep ON (emp.amn_department_id = dep.amn_department_id)
 		INNER JOIN adempiere.amn_jobtitle as jtt ON (emp.amn_jobtitle_id= jtt.amn_jobtitle_id)
