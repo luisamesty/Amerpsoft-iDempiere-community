@@ -35,15 +35,16 @@ Service-Component: OSGI-INF/AMNCalloutFactory.xml,
  OSGI-INF/AMNModelFactory.xml,
  OSGI-INF/AMNProcessFactory.xml
 Bundle-ActivationPolicy: lazy
-Import-Package: org.osgi.service.event,
- net.sf.jasperreports.engine,
+Import-Package: net.sf.jasperreports.engine,
  org.amerp.amndocument,
+ org.apache.poi.ooxml;version="[5.2.0,6.0.0)",
  org.apache.poi.ss.usermodel;version="[5.2.0,6.0.0)",
  org.apache.poi.ss.util,
  org.apache.poi.xssf.usermodel;version="[5.2.0,6.0.0)",
- org.compiere.model,
  org.compiere.apps,
+ org.compiere.model,
  org.mozilla.classfile;version="1.7.6",
- org.mozilla.javascript;version="1.7.6"
+ org.mozilla.javascript;version="1.7.6",
+ org.osgi.service.event
 Bundle-Vendor: Amerpsoft
 Automatic-Module-Name: org.amerpsoft.personnelpayroll
